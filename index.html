@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>পেমেন্ট লিংক জেনারেটর</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Noto Serif Bengali', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 max-w-lg w-full">
+        <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">পেমেন্ট লিংক জেনারেটর</h1>
+        <p class="text-center text-gray-600 mb-6">প্রোডাক্টের নাম ও দাম দিয়ে পেমেন্ট লিংক তৈরি করুন।</p>
+        
+        <div class="space-y-6">
+            <div>
+                <label for="productNameInput" class="block text-gray-700 font-medium mb-2">প্রোডাক্টের নাম</label>
+                <input type="text" id="productNameInput" placeholder="যেমন: কাস্টম ওয়েবসাইট" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div>
+                <label for="amountInput" class="block text-gray-700 font-medium mb-2">টাকার পরিমাণ (BDT)</label>
+                <input type="number" id="amountInput" placeholder="যেমন: 5000" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            
+            <button id="generateBtn" class="w-full py-3 px-4 bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                লিংক জেনারেট করুন
+            </button>
+            
+            <div id="outputContainer" class="hidden mt-6 p-4 border border-gray-300 rounded-lg bg-gray-50">
+                <p class="text-lg font-bold text-gray-800 mb-2">জেনারেট করা লিংক:</p>
+                <textarea id="generatedUrl" class="w-full p-2 font-mono text-blue-600 bg-transparent border-none resize-none overflow-hidden" rows="3" readonly></textarea>
+                <button id="copyBtn" class="w-full py-2 px-4 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors duration-200 mt-2">
+                    কপি করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const productNameInput = document.getElementById('productNameInput');
+        const amountInput = document.getElementById('amountInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const outputContainer = document.getElementById('outputContainer');
+        const generatedUrlTextarea = document.getElementById('generatedUrl');
+        const copyBtn = document.getElementById('copyBtn');
+
+        const baseUrl = "https://bdpayments.github.io/payment/";
+
+        generateBtn.addEventListener('click', () => {
+            const productName = productNameInput.value;
+            const amount = amountInput.value;
+
+            if (productName && amount) {
+                // URL Parameters সঠিকভাবে এনকোড করা হচ্ছে
+                const encodedProductName = encodeURIComponent(productName);
+                const finalUrl = `${baseUrl}?amount=${amount}&productName=${encodedProductName}`;
+                
+                generatedUrlTextarea.value = finalUrl;
+                outputContainer.classList.remove('hidden');
+                generatedUrlTextarea.style.height = 'auto'; // রিসাইজ করা হচ্ছে
+                generatedUrlTextarea.style.height = generatedUrlTextarea.scrollHeight + 'px';
+            } else {
+                alert("দয়া করে প্রোডাক্টের নাম এবং দাম উভয়ই লিখুন।");
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            generatedUrlTextarea.select();
+            document.execCommand('copy');
+            copyBtn.textContent = 'কপি হয়েছে!';
+            setTimeout(() => {
+                copyBtn.textContent = 'কপি করুন';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
